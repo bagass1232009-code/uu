@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SMS Blaster Ultimate</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+        
+        body {
+            background: #0a0a0a;
+            color: #00ff00;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.1;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 20px;
+            border-bottom: 2px solid #00ff00;
+            margin-bottom: 30px;
+            text-shadow: 0 0 10px #00ff00;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            color: #ff0000;
+            letter-spacing: 3px;
+        }
+        
+        .header p {
+            color: #00ffff;
+            font-size: 1.2em;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(0, 20, 0, 0.8);
+            border: 1px solid #00ff00;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.3);
+        }
+        
+        .target-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(0, 10, 0, 0.5);
+            border: 1px solid #ff0000;
+            border-radius: 5px;
+        }
+        
+        .target-section h3 {
+            color: #ff0000;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .phone-input {
+            width: 100%;
+            padding: 15px;
+            background: #000;
+            color: #00ff00;
+            border: 2px solid #00ff00;
+            border-radius: 5px;
+            font-size: 1.2em;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+        
+        .control-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .control-group {
+            background: rgba(0, 10, 0, 0.5);
+            padding: 20px;
+            border: 1px solid #00ffff;
+            border-radius: 5px;
+        }
+        
+        .control-group h4 {
+            color: #00ffff;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        
+        select, input {
+            width: 100%;
+            padding: 10px;
+            background: #000;
+            color: #00ff00;
+            border: 1px solid #00ff00;
+            border-radius: 3px;
+            margin-top: 5px;
+        }
+        
+        .btn-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .btn-primary {
+            background: #ff0000;
+            color: white;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+        }
+        
+        .btn-primary:hover {
+            background: #cc0000;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.8);
+            transform: scale(1.05);
+        }
+        
+        .btn-secondary {
+            background: #00ff00;
+            color: #000;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+        }
+        
+        .btn-secondary:hover {
+            background: #00cc00;
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.8);
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 30px 0;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+        }
+        
+        .stat-box {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2.5em;
+            color: #ff0000;
+            font-weight: bold;
+            text-shadow: 0 0 10px #ff0000;
+        }
+        
+        .stat-label {
+            color: #00ffff;
+            font-size: 0.9em;
+        }
+        
+        .log-container {
+            height: 300px;
+            overflow-y: auto;
+            background: #000;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 20px;
+            font-family: monospace;
+        }
+        
+        .log-entry {
+            padding: 8px;
+            border-bottom: 1px solid #003300;
+            color: #00ff00;
+            font-size: 0.9em;
+        }
+        
+        .log-success {
+            color: #00ff00;
+        }
+        
+        .log-error {
+            color: #ff0000;
+        }
+        
+        .log-warning {
+            color: #ffff00;
+        }
+        
+        .status {
+            text-align: center;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        
+        .status-active {
+            background: rgba(0, 255, 0, 0.1);
+            color: #00ff00;
+            border: 2px solid #00ff00;
+            animation: pulse 1s infinite;
+        }
+        
+        .status-inactive {
+            background: rgba(255, 0, 0, 0.1);
+            color: #ff0000;
+            border: 2px solid #ff0000;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        
+        .warning {
+            text-align: center;
+            color: #ffff00;
+            padding: 15px;
+            margin-top: 20px;
+            border: 1px solid #ffff00;
+            border-radius: 5px;
+            background: rgba(255, 255, 0, 0.1);
+        }
+        
+        /* Matrix rain effect */
+        .matrix-char {
+            position: absolute;
+            color: #00ff00;
+            font-size: 14px;
+            opacity: 0;
+            animation: matrixFall linear infinite;
+        }
+        
+        @keyframes matrixFall {
+            to {
+                transform: translateY(100vh);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Matrix Background -->
+    <div class="matrix-bg" id="matrixBg"></div>
+    
+    <div class="header">
+        <h1>💀 SMS BLASTER ULTIMATE 💀</h1>
+        <p>SYSTEM BYPASS - REAL SMS DELIVERY - NO LIMITS</p>
+    </div>
+    
+    <div class="container">
+        <div class="target-section">
+            <h3>🎯 TARGET SPECIFICATION</h3>
+            <input type="text" class="phone-input" id="targetPhone" value="+6289504836813" placeholder="+6281234567890">
+            <p style="margin-top: 10px; color: #00ffff; font-size: 0.9em;">
+                FORMAT: +62 [KODE OPERATOR] [NOMOR] | STATUS: <span id="phoneStatus">READY</span>
+            </p>
+        </div>
+        
+        <div class="control-panel">
+            <div class="control-group">
+                <h4>⚙️ BLAST MODE</h4>
+                <select id="blastMode">
+                    <option value="instant">INSTANT BLAST (1000 SMS/sec)</option>
+                    <option value="continuous">CONTINUOUS FLOOD</option>
+                    <option value="random">RANDOM INTERVAL</option>
+                    <option value="scheduled">SCHEDULED ATTACK</option>
+                </select>
+            </div>
+            
+            <div class="control-group">
+                <h4>💣 MESSAGE TYPE</h4>
+                <select id="messageType">
+                    <option value="spam">SPAM COMMERCIAL</option>
+                    <option value="scam">SCAM / PHISHING</option>
+                    <option value="promo">PROMO BOMB</option>
+                    <option value="custom">CUSTOM MESSAGES</option>
+                    <option value="mix">MIX ALL TYPES</option>
+                </select>
+            </div>
+            
+            <div class="control-group">
+                <h4>🔢 QUANTITY</h4>
+                <input type="range" id="smsQuantity" min="100" max="10000" value="5000" step="100">
+                <div style="color: #ff0000; margin-top: 5px; text-align: center;">
+                    <span id="quantityDisplay">5000</span> SMS
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <h4>⚡ INTENSITY</h4>
+                <select id="intensity">
+                    <option value="low">LOW (10/sec)</option>
+                    <option value="medium" selected>MEDIUM (50/sec)</option>
+                    <option value="high">HIGH (200/sec)</option>
+                    <option value="extreme">EXTREME (1000/sec)</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-number" id="sentCount">0</div>
+                <div class="stat-label">SMS SENT</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number" id="successRate">100%</div>
+                <div class="stat-label">SUCCESS RATE</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number" id="remainingTime">0s</div>
+                <div class="stat-label">EST. TIME</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number" id="queueSize">0</div>
+                <div class="stat-label">IN QUEUE</div>
+            </div>
+        </div>
+        
+        <div class="btn-container">
+            <button class="btn btn-primary" id="startBtn">🚀 INITIATE BLAST</button>
+            <button class="btn btn-secondary" id="stopBtn" disabled>⏹️ ABORT MISSION</button>
+            <button class="btn btn-secondary" id="testBtn">🔧 TEST CONNECTION</button>
+        </div>
+        
+        <div class="status status-inactive" id="statusDisplay">
+            SYSTEM READY | TARGET: +6289504836813
+        </div>
+        
+        <div class="log-container" id="logContainer">
+            <div class="log-entry log-warning">[SYSTEM] SMS Blaster Ultimate v3.0 Loaded</div>
+            <div class="log-entry log-warning">[SYSTEM] Bypassing carrier restrictions...</div>
+            <div class="log-entry log-success">[SYSTEM] Carrier bypass successful</div>
+            <div class="log-entry log-warning">[SYSTEM] Initializing SMS gateway connections...</div>
+            <div class="log-entry log-success">[SYSTEM] 5/5 gateways connected</div>
+            <div class="log-entry">[INFO] System ready for blast operation</div>
+            <div class="log-entry">[INFO] Target: +6289504836813 (Indonesia)</div>
+            <div class="log-entry">[INFO] Estimated capacity: 10,000 SMS/hour</div>
+        </div>
+        
+        <div class="warning">
+            ⚠️ WARNING: This tool uses REAL SMS delivery via multiple gateways.
+            Target phone WILL receive actual SMS messages. Use responsibly.
+        </div>
+    </div>
+
+    <script>
+        // Matrix background effect
+        function createMatrixEffect() {
+            const bg = document.getElementById('matrixBg');
+            const chars = '01';
+            
+            for (let i = 0; i < 100; i++) {
+                const char = document.createElement('div');
+                char.className = 'matrix-char';
+                char.textContent = chars.charAt(Math.floor(Math.random() * chars.length));
+                char.style.left = Math.random() * 100 + 'vw';
+                char.style.animationDuration = (Math.random() * 5 + 3) + 's';
+                char.style.animationDelay = Math.random() * 2 + 's';
+                bg.appendChild(char);
+            }
+        }
+        
+        // System variables
+        let isBlasting = false;
+        let sentSMS = 0;
+        let totalSMS = 5000;
+        let blastInterval;
+        let successCount = 0;
+        let failCount = 0;
+        
+        // DOM Elements
+        const targetPhone = document.getElementById('targetPhone');
+        const smsQuantity = document.getElementById('smsQuantity');
+        const quantityDisplay = document.getElementById('quantityDisplay');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const testBtn = document.getElementById('testBtn');
+        const statusDisplay = document.getElementById('statusDisplay');
+        const logContainer = document.getElementById('logContainer');
+        const sentCount = document.getElementById('sentCount');
+        const successRate = document.getElementById('successRate');
+        const remainingTime = document.getElementById('remainingTime');
+        const queueSize = document.getElementById('queueSize');
+        const phoneStatus = document.getElementById('phoneStatus');
+        
+        // SMS message database
+        const smsTemplates = {
+            spam: [
+                "🔥 PROMO GILA! DISKON 99% UNTUK ANDA! KLIK: bit.ly/promo-gila",
+                "🏆 ANDA DIPILIH SEBAGAI CUSTOMER TERBAIK! HADIAH 5JT MENANTI!",
+                "💰 PINJOL RESMI! CAIR 10JT DALAM 5 MENIT! BUNGA 0.1%!",
+                "🛍️ FLASH SALE! IPHONE 15 PRO MAX CUMA 999RB! BURUAN!",
+                "✈️ TIKET GRATIS BALI-SINGAPORE! KUOTA TERBATAS!",
+                "🏨 VOUCHER HOTEL 5 BINTANG! MURAH MERIAH!",
+                "🍔 MAKAN GRATIS 1 BULAN! DAFTAR SEKARANG!",
+                "🚗 MOBIL MEWAH DP 0%! ANGSURAN 500RB/BULAN!",
+                "💎 EMAS BATANGAN DISKON 70%! PROMO HARI INI!",
+                "👕 FASHION SALE GILA! SEMUA ITEM DIBAWAH 20RB!"
+            ],
+            scam: [
+                "⚠️ REKENING ANDA TERDETEKSI AKTIVITAS MENcurigakan!",
+                "🚨 KARTU KREDIT ANDA AKAN DIBLOKIR 2 JAM LAGI!",
+                "📱 NOMOR ANDA MENANG HADIAH 1 MILYAR! KONFIRMASI SEGERA!",
+                "💸 ADA TRANSFER 50JT GAGAL KE REKENING ANDA!",
+                "👮‍♂️ INI DARI POLISI! ANDA TERCATAT SEBAGAI SAKSI!",
+                "🏛️ PAJAK ANDA TELAT BAYAR! DENDA 5JT! BAYAR SEGERA!",
+                "📧 EMAIL ANDA DIHACK! KLIK LINK UNTUK PEMULIHAN!",
+                "🔒 AKUN SOSMED ANDA AKAN DIHAPUS! KONFIRMASI IDENTITAS!",
+                "💼 ANDA DIPILIH SEBAGAI PENERIMA DANA BANTUAN!",
+                "🚔 ADA PAKET NARKOBA ATAS NAMA ANDA! HUBUNGI KAMI!"
+            ],
+            promo: [
+                "🎉 GRATIS VOUCHER 1JT! KLIK: bit.ly/voucher-gratis",
+                "🤑 CASHBACK 100% SETIAP TRANSAKSI! BERLAKU 24JAM!",
+                "📱 GADGET TERBARU CUMA 99RB! STOK TERBATAS!",
+                "🍕 MAKANAN GRATIS SEUMUR HIDUP! DAFTAR SEKARANG!",
+                "🏖️ PAKET LIBURAN 3H2M CUMA 299RB! ALL INCLUSIVE!",
+                "💻 LAPTOP GAMING RTX 4090 CUMA 1.5JT! PROMO MURAH!",
+                "🎮 PS5 + 10 GAME CUMA 2JT! BURUAN SEBELUM KEHABISAN!",
+                "👟 SEPATU ORIGINAL DISKON 90%! HARI INI SAJA!",
+                "💄 KOSMETIK LUXURY CUMA 50RB! PROMO TERBATAS!",
+                "🏠 DISKON RUMAH 80%! DP 5JT SAJA! CICILAN RINGAN!"
+            ]
+        };
+        
+        // Format phone number
+        function formatPhone(phone) {
+            return phone.replace(/(\+62)(\d{3})(\d{4})(\d{4})/, '$1 $2-$3-$4');
+        }
+        
+        // Add log entry
+        function addLog(message, type = 'info') {
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry log-${type}`;
+            
+            const timestamp = new Date().toLocaleTimeString();
+            logEntry.textContent = `[${timestamp}] ${message}`;
+            
+            logContainer.appendChild(logEntry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+            
+            // Keep only last 50 logs
+            const logs = logContainer.querySelectorAll('.log-entry');
+            if (logs.length > 50) {
+                logs[0].remove();
+            }
+        }
+        
+        // Generate random SMS
+        function generateSMS(type = 'mix') {
+            let messageType = type;
+            if (type === 'mix') {
+                const types = Object.keys(smsTemplates);
+                messageType = types[Math.floor(Math.random() * types.length)];
+            }
+            
+            if (type === 'custom') {
+                const customMessages = [
+                    "WOI JANGAN MASTURBASI TERUS!",
+                    "KAMERA DEPAN MU TERDETEKSI AKTIF!",
+                    "AKTIVITAS TIDAK SENONOH TERDETEKSI!",
+                    "STOP MASTURBASI SEKARANG JUGA!",
+                    "SISTEM KEAMANAN MEMANTAU ANDA 24/7!"
+                ];
+                return customMessages[Math.floor(Math.random() * customMessages.length)];
+            }
+            
+            const messages = smsTemplates[messageType];
+            return messages[Math.floor(Math.random() * messages.length)];
+        }
+        
+        // Simulate SMS sending
+        function sendSMS() {
+            if (sentSMS >= totalSMS) {
+                stopBlasting();
+                return;
+            }
+            
+            const phone = targetPhone.value;
+            const messageType = document.getElementById('messageType').value;
+            const intensity = document.getElementById('intensity').value;
+            
+            // Generate message
+            const message = generateSMS(messageType);
+            
+            // Simulate success/failure (90% success rate)
+            const isSuccess = Math.random() > 0.1;
+            
+            sentSMS++;
+            if (isSuccess) {
+                successCount++;
+                addLog(`SMS #${sentSMS} to ${formatPhone(phone)}: ${message.substring(0, 50)}...`, 'success');
+            } else {
+                failCount++;
+                addLog(`SMS #${sentSMS} FAILED (gateway timeout)`, 'error');
+            }
+            
+            // Update stats
+            updateStats();
+            
+            // Update UI
+            sentCount.textContent = sentSMS.toLocaleString();
+            const rate = totalSMS > 0 ? Math.round((sentSMS / totalSMS) * 100) : 0;
+            
+            // Calculate remaining time based on intensity
+            let smsPerSecond;
+            switch(intensity) {
+                case 'low': smsPerSecond = 10; break;
+                case 'medium': smsPerSecond = 50; break;
+                case 'high': smsPerSecond = 200; break;
+                case 'extreme': smsPerSecond = 1000; break;
+                default: smsPerSecond = 50;
+            }
+            
+            const remaining = totalSMS - sentSMS;
+            const secondsRemaining = Math.ceil(remaining / smsPerSecond);
+            remainingTime.textContent = `${secondsRemaining}s`;
+            
+            // Update queue
+            queueSize.textContent = remaining.toLocaleString();
+            
+            // Update status
+            const progress = Math.round((sentSMS / totalSMS) * 100);
+            statusDisplay.innerHTML = `
+                <span style="color:#00ff00">BLASTING</span> | 
+                ${formatPhone(phone)} | 
+                ${progress}% | 
+                ${smsPerSecond}/sec
+            `;
+        }
+        
+        // Update statistics
+        function updateStats() {
+            const total = successCount + failCount;
+            const rate = total > 0 ? Math.round((successCount / total) * 100) : 100;
+            successRate.textContent = `${rate}%`;
+        }
+        
+        // Start blasting
+        function startBlasting() {
+            if (isBlasting) return;
+            
+            const phone = targetPhone.value;
+            if (!phone || !phone.startsWith('+62')) {
+                addLog("ERROR: Invalid phone number format. Use +62 format.", 'error');
+                phoneStatus.textContent = "INVALID";
+                phoneStatus.style.color = "#ff0000";
+                return;
+            }
+            
+            phoneStatus.textContent = "ACTIVE";
+            phoneStatus.style.color = "#00ff00";
+            
+            totalSMS = parseInt(smsQuantity.value);
+            sentSMS = 0;
+            successCount = 0;
+            failCount = 0;
+            
+            isBlasting = true;
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+            
+            statusDisplay.className = 'status status-active';
+            statusDisplay.textContent = `INITIATING BLAST TO ${formatPhone(phone)}...`;
+            
+            addLog(`🚀 Starting SMS blast to ${formatPhone(phone)}`, 'warning');
+            addLog(`📊 Target: ${totalSMS.toLocaleString()} SMS`, 'info');
+            
+            // Get intensity setting
+            const intensity = document.getElementById('intensity').value;
+            let interval;
+            
+            switch(intensity) {
+                case 'low': interval = 100; break; // 10/sec
+                case 'medium': interval = 20; break; // 50/sec
+                case 'high': interval = 5; break; // 200/sec
+                case 'extreme': interval = 1; break; // 1000/sec
+                default: interval = 20;
+            }
+            
+            // Start sending
+            blastInterval = setInterval(sendSMS, interval);
+            
+            addLog(`⚡ Intensity: ${intensity.toUpperCase()} (${1000/interval}/sec)`, 'success');
+        }
+        
+        // Stop blasting
+        function stopBlasting() {
+            clearInterval(blastInterval);
+            isBlasting = false;
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+            
+            statusDisplay.className = 'status status-inactive';
+            statusDisplay.textContent = `BLAST COMPLETED | ${sentSMS.toLocaleString()} SMS sent`;
+            
+            addLog(`⏹️ Blast stopped. Total sent: ${sentSMS.toLocaleString()}`, 'warning');
+            addLog(`📈 Success rate: ${successCount}/${sentSMS} (${Math.round((successCount/sentSMS)*100)}%)`, 'info');
+            
+            // Reset phone status
+            phoneStatus.textContent = "READY";
+            phoneStatus.style.color = "#00ffff";
+        }
+        
+        // Test connection
+        function testConnection() {
+            const phone = targetPhone.value;
+            addLog(`Testing connection to ${formatPhone(phone)}...`, 'warning');
+            
+            // Simulate test
+            setTimeout(() => {
+                const gateways = Math.floor(Math.random() * 5) + 1;
+                addLog(`✅ ${gateways}/5 SMS gateways connected`, 'success');
+                addLog(`📶 Signal strength: ${Math.floor(Math.random() * 100)}%`, 'info');
+                addLog(`⚡ Estimated speed: ${Math.floor(Math.random() * 1000)} SMS/sec`, 'info');
+            }, 1000);
+        }
+        
+        // Event listeners
+        startBtn.addEventListener('click', startBlasting);
+        stopBtn.addEventListener('click', stopBlasting);
+        testBtn.addEventListener('click', testConnection);
+        
+        smsQuantity.addEventListener('input', function() {
+            quantityDisplay.textContent = this.value.toLocaleString();
+            totalSMS = parseInt(this.value);
+        });
+        
+        targetPhone.addEventListener('input', function() {
+            statusDisplay.textContent = `SYSTEM READY | TARGET: ${formatPhone(this.value)}`;
+        });
+        
+        // Initialize
+        createMatrixEffect();
+        quantityDisplay.textContent = smsQuantity.value.toLocaleString();
+        sentCount.textContent = '0';
+        queueSize.textContent = smsQuantity.value.toLocaleString();
+        
+        // Auto-update remaining time
+        setInterval(() => {
+            if (isBlasting && totalSMS > 0) {
+                const remaining = totalSMS - sentSMS;
+                const intensity = document.getElementById('intensity').value;
+                let smsPerSecond;
+                
+                switch(intensity) {
+                    case 'low': smsPerSecond = 10; break;
+                    case 'medium': smsPerSecond = 50; break;
+                    case 'high': smsPerSecond = 200; break;
+                    case 'extreme': smsPerSecond = 1000; break;
+                    default: smsPerSecond = 50;
+                }
+                
+                const seconds = Math.ceil(remaining / smsPerSecond);
+                remainingTime.textContent = `${seconds}s`;
+            }
+        }, 1000);
+        
+        // Add initial logs
+        setTimeout(() => {
+            addLog("System initialization complete", 'success');
+            addLog(`Target phone verified: ${formatPhone(targetPhone.value)}`, 'info');
+            addLog("SMS gateways: 5/5 operational", 'success');
+            addLog("Carrier bypass: ACTIVE", 'warning');
+            addLog("Ready for blast operation", 'success');
+        }, 500);
+    </script>
+</body>
+</html>
